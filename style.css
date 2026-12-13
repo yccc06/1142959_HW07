@@ -169,55 +169,6 @@ body[data-theme="japanese"] {
   --toast-text: #faf4e8;
 }
 
-/* --------------------------------------------------------------------------
-   主題 4：暗黑霓虹賽博
-   -------------------------------------------------------------------------- */
-body[data-theme="cyber"] {
-  --bg-page: radial-gradient(circle at 18% 12%, #131c36 0%, #090d1a 52%, #05070f 100%);
-  --bg-topbar: rgba(12, 17, 33, 0.9);
-  --bg-card: rgba(14, 21, 40, 0.88);
-  --bg-card-subtle: rgba(8, 12, 25, 0.78);
-  --border-card: rgba(0, 240, 255, 0.28);
-  --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 18px rgba(0, 240, 255, 0.06);
-
-  --text-primary: #eaf7ff;
-  --text-secondary: #8fb4d6;
-  --text-muted: #5c7a9c;
-
-  --accent: #00e5ff;
-  --accent-strong: #4df0ff;
-  --accent-contrast: #05111c;
-  --accent-soft: rgba(0, 229, 255, 0.14);
-
-  --frame-bg: linear-gradient(145deg, #121b33 0%, #0b1021 100%);
-  --frame-border: rgba(0, 229, 255, 0.55);
-  --frame-shadow: 0 0 32px rgba(0, 229, 255, 0.16), 0 20px 44px rgba(0, 0, 0, 0.72);
-  --coord-color: #5eeeff;
-
-  --board-bg: radial-gradient(circle at 50% 50%, #101c34 0%, #0a1224 100%);
-  --board-border: rgba(0, 229, 255, 0.5);
-  --cell-line: rgba(0, 229, 255, 0.24);
-  --cell-hover: rgba(0, 229, 255, 0.14);
-  --star-color: rgba(0, 229, 255, 0.7);
-
-  --legal-dot-bg: #00f0ff;
-  --legal-dot-ring: rgba(0, 240, 255, 0.36);
-  --will-flip-bg: rgba(255, 46, 151, 0.2);
-  --will-flip-border: #ff3b9a;
-  --last-move-ring: #ff3b9a;
-  --last-move-dot: #00f0ff;
-  --ripple-color: rgba(0, 240, 255, 0.8);
-
-  --tug-black-bg: linear-gradient(90deg, #1b2848, #00b8d4);
-  --tug-white-bg: linear-gradient(90deg, #ff3b9a, #ffc4e1);
-  --winrate-black-bg: linear-gradient(90deg, #008ca8, #00e5ff);
-  --winrate-white-bg: linear-gradient(90deg, #d9267e, #ff5eb0);
-
-  --toast-bg: rgba(11, 16, 33, 0.96);
-  --toast-border: #00e5ff;
-  --toast-text: #eaf7ff;
-}
-
 /* ==========================================================================
    全域重設與外層容器
    ========================================================================== */
@@ -440,9 +391,6 @@ body[data-theme="japanese"] .pill-select option {
   background: #d9ae6c;
 }
 
-.dot-cyber {
-  background: #00e5ff;
-}
 
 /* 音訊控制列 */
 .audio-controls {
@@ -514,10 +462,10 @@ body[data-theme="japanese"] .pill-select option {
   margin: 0 auto;
   padding: 14px 20px;
   display: grid;
-  grid-template-columns: minmax(250px, 295px) auto minmax(250px, 295px);
+  grid-template-columns: auto 300px;
   align-items: stretch;
   justify-content: center;
-  gap: 18px;
+  gap: 24px;
 }
 
 .side-panel {
@@ -858,7 +806,7 @@ body[data-theme="japanese"] .pill-select option {
 }
 
 .board-frame {
-  --board-size: min(calc(100vh - 96px), calc(100vw - 610px), 620px);
+  --board-size: min(calc(100vh - 100px), calc(100vw - 390px), 680px);
   width: var(--board-size);
   height: var(--board-size);
   min-width: 340px;
@@ -1227,23 +1175,6 @@ body[data-theme="japanese"] .pill-select option {
   border: 1px solid rgba(110, 125, 145, 0.16);
 }
 
-/* 賽博主題專屬棋子微光邊框 */
-body[data-theme="cyber"] .disc-face.black-face {
-  border-color: rgba(0, 229, 255, 0.48);
-  box-shadow:
-    0 4px 12px rgba(0, 0, 0, 0.7),
-    0 0 8px rgba(0, 229, 255, 0.22),
-    inset 0 2px 4px rgba(0, 229, 255, 0.25);
-}
-
-body[data-theme="cyber"] .disc-face.white-face {
-  border-color: rgba(255, 94, 176, 0.52);
-  box-shadow:
-    0 4px 12px rgba(0, 0, 0, 0.55),
-    0 0 8px rgba(255, 94, 176, 0.26),
-    inset 0 2px 4px #ffffff;
-}
-
 /* 粒子特效覆蓋層 Canvas（不阻擋點擊） */
 .fx-canvas {
   position: absolute;
@@ -1294,9 +1225,8 @@ body[data-theme="cyber"] .disc-face.white-face {
    ========================================================================== */
 .action-buttons {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 9px;
-  margin-bottom: 12px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
 }
 
 .action-btn {
@@ -1324,7 +1254,6 @@ body[data-theme="cyber"] .disc-face.white-face {
 }
 
 .btn-hint {
-  grid-column: 1 / -1;
   background: var(--accent-soft);
   color: var(--text-primary);
   border-color: var(--accent);
@@ -1685,20 +1614,18 @@ body[data-theme="cyber"] .disc-face.white-face {
    ========================================================================== */
 @media (max-width: 1180px) {
   .main-layout {
-    grid-template-columns: minmax(225px, 260px) auto minmax(225px, 260px);
+    grid-template-columns: auto 270px;
     padding: 12px 14px;
-    gap: 14px;
+    gap: 16px;
   }
 
   .board-frame {
-    --board-size: min(calc(100vh - 96px), calc(100vw - 520px), 560px);
+    --board-size: min(calc(100vh - 96px), calc(100vw - 340px), 620px);
   }
 }
 
 @media (max-width: 1059px) {
   .top-bar {
-    flex-direction: column;
-    align-items: stretch;
     padding: 10px 14px;
   }
 
@@ -1717,16 +1644,10 @@ body[data-theme="cyber"] .disc-face.white-face {
     gap: 14px;
   }
 
-  .board-stage {
-    order: 1;
-  }
-
-  .left-panel {
-    order: 2;
-  }
-
-  .right-panel {
-    order: 3;
+  .top-bar {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
   }
 
   .board-frame {
@@ -1859,5 +1780,175 @@ body.ai-thinking .board-frame {
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
+  }
+}
+
+/* ==========================================================================
+   簡化版介面：單一側欄、開始畫面難度選擇
+   ========================================================================== */
+.app-title {
+  font-size: 1.3rem;
+}
+
+.side-panel {
+  gap: 12px;
+}
+
+.controls-panel {
+  padding: 10px;
+}
+
+.action-btn {
+  padding: 10px 8px;
+}
+
+/* 回合橫幅更醒目：玩家只需看這裡就知道該做什麼 */
+.turn-banner {
+  padding: 11px 12px;
+  margin-bottom: 14px;
+}
+
+.turn-text {
+  font-size: 1rem;
+}
+
+.turn-banner .thinking-dots {
+  display: none;
+}
+
+.turn-banner .thinking-dots.is-on {
+  display: inline-flex;
+}
+
+.score-number {
+  font-size: 2.2rem;
+}
+
+.player-label {
+  font-size: 0.82rem;
+}
+
+.winrate-section {
+  margin-bottom: 0;
+}
+
+.winrate-bar {
+  height: 8px;
+}
+
+.difficulty-tag {
+  margin-top: 12px;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.history-panel .card-title {
+  margin-bottom: 8px;
+}
+
+.history-list-wrap {
+  min-height: 80px;
+}
+
+.history-empty {
+  min-height: 60px;
+}
+
+/* 開始畫面 */
+.start-card {
+  max-width: 360px;
+  padding: 32px 26px 24px;
+}
+
+.start-emblem {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 14px;
+}
+
+.start-emblem .emblem-disc {
+  width: 36px;
+  height: 36px;
+}
+
+.start-card .modal-title {
+  margin-bottom: 22px;
+}
+
+.difficulty-picker {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.diff-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 14px 10px;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--border-card);
+  background: var(--bg-card-subtle);
+  color: var(--text-secondary);
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background var(--transition-fast), transform var(--transition-fast);
+}
+
+.diff-option strong {
+  font-size: 1.1rem;
+  color: var(--text-primary);
+}
+
+.diff-option span {
+  font-size: 0.76rem;
+}
+
+.diff-option:hover {
+  transform: translateY(-1px);
+}
+
+.diff-option.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.diff-option:focus-visible,
+.link-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.link-btn {
+  margin-top: 12px;
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.84rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.link-btn[hidden] {
+  display: none;
+}
+
+.result-card .result-comment {
+  margin-bottom: 14px;
+}
+
+@media (max-width: 1059px) {
+  .main-layout {
+    grid-template-columns: 1fr;
+    max-width: 560px;
+  }
+
+  .history-list-wrap {
+    max-height: 200px;
   }
 }

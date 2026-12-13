@@ -3,207 +3,71 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="1142959_HW07：Othello 黑白棋 Web 版，終極大師 AI、3D 翻棋動畫、背景音樂與音效。">
+  <meta name="description" content="1142959_HW07：Othello 黑白棋 Web 版">
   <meta name="theme-color" content="#145336">
-  <title>1142959_HW07 - Othello 黑白棋大師對戰</title>
+  <title>1142959_HW07 - Othello 黑白棋</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23145336'/%3E%3Ccircle cx='24' cy='26' r='14' fill='%23111'/%3E%3Ccircle cx='40' cy='38' r='14' fill='%23f4f4f4'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
 </head>
 <body data-theme="classic">
   <div class="app-shell">
-    <!-- 頂部導覽與工具列 -->
+    <!-- 頂部列：標題｜主題與音訊 -->
     <header class="top-bar">
       <div class="brand-group">
         <div class="brand-emblem" aria-hidden="true">
           <span class="emblem-disc emblem-black"></span>
           <span class="emblem-disc emblem-white"></span>
         </div>
-        <div class="brand-text">
-          <h1 class="app-title">1142959_HW07</h1>
-          <span class="app-subtitle">Othello 黑白棋・終極 AI 對戰</span>
-        </div>
+        <h1 class="app-title">Othello 黑白棋</h1>
       </div>
 
       <div class="toolbar-group">
-        <!-- 難度切換 -->
-        <div class="control-pill">
-          <label for="difficulty-select" class="pill-label">難度</label>
-          <select id="difficulty-select" class="pill-select" aria-label="AI 難度選擇">
-            <option value="master" selected>終極大師（預設）</option>
-            <option value="normal">一般難度</option>
-          </select>
-        </div>
-
-        <!-- 四款主題一鍵切換 -->
-        <div class="theme-switcher" id="theme-switcher" role="group" aria-label="棋盤主題切換">
-          <button type="button" class="theme-btn is-active" data-theme="classic" title="經典綠絨木框">
-            <span class="theme-dot dot-classic"></span>
-            <span class="theme-name">綠絨</span>
+        <div class="theme-switcher" id="theme-switcher" role="group" aria-label="棋盤主題">
+          <button type="button" class="theme-btn is-active" data-theme="classic" title="經典綠絨">
+            <span class="theme-dot dot-classic"></span><span class="theme-name">綠絨</span>
           </button>
           <button type="button" class="theme-btn" data-theme="babyblue" title="清新寶寶藍">
-            <span class="theme-dot dot-babyblue"></span>
-            <span class="theme-name">寶寶藍</span>
+            <span class="theme-dot dot-babyblue"></span><span class="theme-name">寶寶藍</span>
           </button>
-          <button type="button" class="theme-btn" data-theme="japanese" title="日式和風原木">
-            <span class="theme-dot dot-japanese"></span>
-            <span class="theme-name">和風</span>
-          </button>
-          <button type="button" class="theme-btn" data-theme="cyber" title="暗黑霓虹賽博">
-            <span class="theme-dot dot-cyber"></span>
-            <span class="theme-name">賽博</span>
+          <button type="button" class="theme-btn" data-theme="japanese" title="日式和風">
+            <span class="theme-dot dot-japanese"></span><span class="theme-name">和風</span>
           </button>
         </div>
 
-        <!-- 音訊控制群組 -->
         <div class="audio-controls" aria-label="音訊設定">
-          <button type="button" id="btn-bgm" class="audio-btn is-on" title="背景音樂開關" aria-pressed="true">
-            <span class="audio-icon" aria-hidden="true">♫</span>
-            <span class="audio-label">BGM</span>
+          <button type="button" id="btn-bgm" class="audio-btn is-on" title="背景音樂" aria-pressed="true">
+            <span class="audio-icon" aria-hidden="true">♫</span><span class="audio-label">音樂</span>
           </button>
-          <button type="button" id="btn-sfx" class="audio-btn is-on" title="遊戲音效開關" aria-pressed="true">
-            <span class="audio-icon" aria-hidden="true">🔊</span>
-            <span class="audio-label">音效</span>
+          <button type="button" id="btn-sfx" class="audio-btn is-on" title="音效" aria-pressed="true">
+            <span class="audio-icon" aria-hidden="true">🔊</span><span class="audio-label">音效</span>
           </button>
-          <div class="volume-wrap" title="主音量調整">
-            <input
-              type="range"
-              id="volume-slider"
-              class="volume-slider"
-              min="0"
-              max="100"
-              value="65"
-              aria-label="主音量"
-            >
-            <span id="volume-value" class="volume-value">65%</span>
-          </div>
+          <input type="range" id="volume-slider" class="volume-slider" min="0" max="100" value="65" aria-label="音量" title="音量">
+          <span id="volume-value" class="volume-value">65%</span>
         </div>
       </div>
     </header>
 
-    <!-- 主對戰版面（左：比分與AI分析｜中：8x8棋盤｜右：操作與棋譜） -->
+    <!-- 主版面：棋盤｜側欄 -->
     <main class="main-layout">
-      <!-- 左側面板 -->
-      <aside class="side-panel left-panel">
-        <!-- 回合與比分卡片 -->
-        <section class="panel-card score-panel" aria-label="即時比分">
-          <div class="turn-banner" id="turn-banner">
-            <span class="turn-disc is-black" id="turn-disc"></span>
-            <span class="turn-text" id="turn-text">輪到黑棋（玩家）</span>
-          </div>
-
-          <div class="score-grid">
-            <div class="score-box black-box is-active" id="card-black">
-              <div class="score-header">
-                <span class="mini-disc mini-black"></span>
-                <span class="player-label">玩家・黑棋</span>
-              </div>
-              <div class="score-number" id="score-black">2</div>
-            </div>
-
-            <div class="score-box white-box" id="card-white">
-              <div class="score-header">
-                <span class="mini-disc mini-white"></span>
-                <span class="player-label">電腦・白棋</span>
-              </div>
-              <div class="score-number" id="score-white">2</div>
-            </div>
-          </div>
-
-          <!-- 即時黑白棋數拔河條 -->
-          <div class="tug-section">
-            <div class="tug-labels">
-              <span id="tug-black-pct">黑 50%</span>
-              <span class="tug-title">即時棋數拔河</span>
-              <span id="tug-white-pct">白 50%</span>
-            </div>
-            <div class="tug-bar" role="progressbar" aria-label="黑白棋數比例">
-              <div class="tug-fill-black" id="tug-black" style="width: 50%;"></div>
-              <div class="tug-fill-white" id="tug-white" style="width: 50%;"></div>
-            </div>
-          </div>
-        </section>
-
-        <!-- AI 思考狀態與局勢分析卡片 -->
-        <section class="panel-card ai-panel" aria-label="AI 思考與局勢分析">
-          <div class="card-heading-row">
-            <h2 class="card-title">AI 局勢分析引擎</h2>
-            <div class="thinking-badge" id="ai-thinking-badge">
-              <span class="thinking-dots" aria-hidden="true">
-                <i></i><i></i><i></i>
-              </span>
-              <span id="ai-status-text">待命中</span>
-            </div>
-          </div>
-
-          <div class="ai-metrics-grid">
-            <div class="metric-item">
-              <span class="metric-label">搜尋深度</span>
-              <span class="metric-value" id="ai-depth">--</span>
-            </div>
-            <div class="metric-item">
-              <span class="metric-label">評估節點數</span>
-              <span class="metric-value" id="ai-nodes">--</span>
-            </div>
-            <div class="metric-item">
-              <span class="metric-label">局勢評分</span>
-              <span class="metric-value" id="ai-eval">0.0</span>
-            </div>
-            <div class="metric-item">
-              <span class="metric-label">思考耗時</span>
-              <span class="metric-value" id="ai-time">--</span>
-            </div>
-          </div>
-
-          <!-- AI 勝率預測條 -->
-          <div class="winrate-section">
-            <div class="winrate-labels">
-              <span id="winrate-black-label">玩家 50%</span>
-              <span class="winrate-title">AI 勝率預測</span>
-              <span id="winrate-white-label">AI 50%</span>
-            </div>
-            <div class="winrate-bar">
-              <div class="winrate-fill-black" id="winrate-black-fill" style="width: 50%;"></div>
-              <div class="winrate-fill-white" id="winrate-white-fill" style="width: 50%;"></div>
-              <span class="winrate-midline" aria-hidden="true"></span>
-            </div>
-          </div>
-
-          <div class="ai-mode-note" id="ai-mode-note">
-            模式：Alpha-Beta + 迭代加深 + 殘局完全求解
-          </div>
-        </section>
-      </aside>
-
-      <!-- 中央 8x8 棋盤舞台 -->
-      <section class="board-stage" aria-label="Othello 棋盤區域">
+      <section class="board-stage" aria-label="棋盤">
         <div class="board-frame">
           <div class="coord-corner" aria-hidden="true"></div>
           <div class="coord-row coord-top" aria-hidden="true">
-            <span>A</span><span>B</span><span>C</span><span>D</span>
-            <span>E</span><span>F</span><span>G</span><span>H</span>
+            <span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span><span>H</span>
           </div>
           <div class="coord-corner" aria-hidden="true"></div>
 
           <div class="coord-col coord-left" aria-hidden="true">
-            <span>1</span><span>2</span><span>3</span><span>4</span>
-            <span>5</span><span>6</span><span>7</span><span>8</span>
+            <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span>
           </div>
 
           <div class="board-container" id="board-container">
             <div id="board" class="board" role="grid" aria-label="8乘8黑白棋棋盤"></div>
-
-            <!-- 棋盤四星點裝飾 -->
             <div class="board-stars" aria-hidden="true">
-              <span class="star-dot star-tl"></span>
-              <span class="star-dot star-tr"></span>
-              <span class="star-dot star-bl"></span>
-              <span class="star-dot star-br"></span>
+              <span class="star-dot star-tl"></span><span class="star-dot star-tr"></span>
+              <span class="star-dot star-bl"></span><span class="star-dot star-br"></span>
             </div>
-
-            <!-- 高連擊星光粒子特效覆蓋層 -->
             <canvas id="fx-canvas" class="fx-canvas" aria-hidden="true"></canvas>
-
-            <!-- 動態 Pass / 狀態提示橫幅 -->
             <div id="toast-banner" class="toast-banner" role="status" aria-live="polite">
               <span class="toast-icon" id="toast-icon">✦</span>
               <span class="toast-message" id="toast-message"></span>
@@ -211,134 +75,126 @@
           </div>
 
           <div class="coord-col coord-right" aria-hidden="true">
-            <span>1</span><span>2</span><span>3</span><span>4</span>
-            <span>5</span><span>6</span><span>7</span><span>8</span>
+            <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span>
           </div>
 
           <div class="coord-corner" aria-hidden="true"></div>
           <div class="coord-row coord-bottom" aria-hidden="true">
-            <span>A</span><span>B</span><span>C</span><span>D</span>
-            <span>E</span><span>F</span><span>G</span><span>H</span>
+            <span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span><span>H</span>
           </div>
           <div class="coord-corner" aria-hidden="true"></div>
         </div>
       </section>
 
-      <!-- 右側面板 -->
-      <aside class="side-panel right-panel">
-        <!-- 操作控制卡片 -->
-        <section class="panel-card controls-panel" aria-label="棋局控制">
-          <div class="action-buttons">
-            <button type="button" id="btn-undo" class="action-btn btn-secondary" disabled>
-              <span class="btn-icon" aria-hidden="true">↶</span>
-              <span>悔棋 (Undo)</span>
-            </button>
-            <button type="button" id="btn-restart" class="action-btn btn-primary">
-              <span class="btn-icon" aria-hidden="true">↻</span>
-              <span>重新開始</span>
-            </button>
-            <button type="button" id="btn-hint" class="action-btn btn-hint" disabled title="由大師引擎建議最佳落點（快捷鍵 H）">
-              <span class="btn-icon" aria-hidden="true">💡</span>
-              <span>落子提示 (H)</span>
-            </button>
+      <aside class="side-panel">
+        <!-- 比分與回合（最重要的資訊放最上面） -->
+        <section class="panel-card score-panel" aria-label="比分">
+          <div class="turn-banner" id="turn-banner">
+            <span class="turn-disc is-black" id="turn-disc"></span>
+            <span class="turn-text" id="turn-text">輪到你（黑棋）</span>
+            <span class="thinking-dots" id="thinking-dots" aria-hidden="true"><i></i><i></i><i></i></span>
           </div>
 
-          <div class="board-stats-row">
-            <div class="stat-chip">
-              <span class="stat-chip-label">合法落子</span>
-              <span class="stat-chip-value" id="legal-count">4</span>
+          <div class="score-grid">
+            <div class="score-box is-active" id="card-black">
+              <div class="score-header"><span class="mini-disc mini-black"></span><span class="player-label">你</span></div>
+              <div class="score-number" id="score-black">2</div>
             </div>
-            <div class="stat-chip">
-              <span class="stat-chip-label">剩餘空格</span>
-              <span class="stat-chip-value" id="empty-count">60</span>
+            <div class="score-box" id="card-white">
+              <div class="score-header"><span class="mini-disc mini-white"></span><span class="player-label">電腦</span></div>
+              <div class="score-number" id="score-white">2</div>
             </div>
-            <div class="stat-chip">
-              <span class="stat-chip-label">目前手數</span>
-              <span class="stat-chip-value" id="move-count">0</span>
+          </div>
+
+          <div class="winrate-section">
+            <div class="winrate-labels">
+              <span id="winrate-black-label">你 50%</span>
+              <span class="winrate-title">勝率預測</span>
+              <span id="winrate-white-label">電腦 50%</span>
             </div>
+            <div class="winrate-bar">
+              <div class="winrate-fill-black" id="winrate-black-fill" style="width: 50%;"></div>
+              <div class="winrate-fill-white" id="winrate-white-fill" style="width: 50%;"></div>
+            </div>
+          </div>
+
+          <div class="difficulty-tag" id="difficulty-tag">難度：大師</div>
+        </section>
+
+        <!-- 操作按鈕 -->
+        <section class="panel-card controls-panel" aria-label="操作">
+          <div class="action-buttons">
+            <button type="button" id="btn-hint" class="action-btn btn-hint" disabled title="快捷鍵 H">
+              <span class="btn-icon" aria-hidden="true">💡</span><span>提示</span>
+            </button>
+            <button type="button" id="btn-undo" class="action-btn btn-secondary" disabled title="快捷鍵 Ctrl+Z">
+              <span class="btn-icon" aria-hidden="true">↶</span><span>悔棋</span>
+            </button>
+            <button type="button" id="btn-restart" class="action-btn btn-secondary">
+              <span class="btn-icon" aria-hidden="true">↻</span><span>新局</span>
+            </button>
           </div>
         </section>
 
-        <!-- 棋局歷史紀錄卡片 -->
-        <section class="panel-card history-panel" aria-label="棋局歷史紀錄">
-          <div class="card-heading-row">
-            <h2 class="card-title">棋譜紀錄</h2>
-            <span class="history-hint">滑過棋格可預覽翻轉</span>
-          </div>
-
+        <!-- 棋譜 -->
+        <section class="panel-card history-panel" aria-label="棋譜">
+          <h2 class="card-title">棋譜</h2>
           <div class="history-list-wrap" id="history-scroll">
             <ol id="move-history" class="move-history"></ol>
-            <div id="history-empty" class="history-empty">
-              尚未落子，請由黑棋先手開始對局。
-            </div>
+            <div id="history-empty" class="history-empty">尚未落子</div>
           </div>
         </section>
       </aside>
     </main>
   </div>
 
-  <!-- 首次進入啟動遮罩（確保符合瀏覽器 Web Audio 自動播放政策） -->
+  <!-- 開始畫面：只選難度與開始 -->
   <div id="start-overlay" class="modal-overlay is-visible" role="dialog" aria-modal="true" aria-labelledby="start-modal-title">
     <div class="modal-card start-card">
-      <div class="start-badge">視窗程式設計課程作業</div>
-      <h2 id="start-modal-title" class="modal-title">1142959_HW07</h2>
-      <p class="modal-subtitle">Othello 黑白棋・終極大師 AI 對戰</p>
+      <div class="start-emblem" aria-hidden="true">
+        <span class="emblem-disc emblem-black"></span>
+        <span class="emblem-disc emblem-white"></span>
+      </div>
+      <h2 id="start-modal-title" class="modal-title">Othello 黑白棋</h2>
 
-      <div class="start-features">
-        <div class="feature-row">
-          <span class="feature-dot"></span>
-          <span>預設「終極大師 AI」：Web Worker 迭代加深、動態角邊評估與殘局完全求解</span>
-        </div>
-        <div class="feature-row">
-          <span class="feature-dot"></span>
-          <span>3D 骨牌波浪翻棋、Hover 翻轉預覽、高連擊星光粒子特效</span>
-        </div>
-        <div class="feature-row">
-          <span class="feature-dot"></span>
-          <span>Web Audio 程式合成溫潤落子聲、翻棋連鎖音階與舒緩氛圍 BGM</span>
-        </div>
-        <div class="feature-row">
-          <span class="feature-dot"></span>
-          <span>操作：點擊發光的點落子・Ctrl+Z 悔棋・H 落子提示・四款主題一鍵切換</span>
-        </div>
+      <div class="difficulty-picker" id="difficulty-picker" role="radiogroup" aria-label="選擇難度">
+        <button type="button" class="diff-option is-active" data-difficulty="master" role="radio" aria-checked="true">
+          <strong>大師</strong><span>全力對戰</span>
+        </button>
+        <button type="button" class="diff-option" data-difficulty="normal" role="radio" aria-checked="false">
+          <strong>一般</strong><span>輕鬆練習</span>
+        </button>
       </div>
 
-      <button type="button" id="btn-start-game" class="action-btn btn-primary btn-large">
-        開始遊戲（啟用音效與對局）
-      </button>
-      <p class="start-tip">按 Enter 也可直接開始</p>
+      <button type="button" id="btn-start-game" class="action-btn btn-primary btn-large">開始遊戲</button>
+      <button type="button" id="btn-resume" class="link-btn" hidden>返回目前對局</button>
     </div>
   </div>
 
-  <!-- 終局結算彈窗 -->
+  <!-- 終局結算 -->
   <div id="gameover-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="result-title" aria-hidden="true">
     <div class="modal-card result-card">
       <div class="result-icon" id="result-icon" aria-hidden="true">♛</div>
       <h2 class="modal-title" id="result-title">對局結束</h2>
-      <p class="result-comment" id="result-comment">精彩的一局！</p>
+      <p class="result-comment" id="result-comment"></p>
 
       <div class="final-score-board">
         <div class="final-score-item">
           <span class="mini-disc mini-black"></span>
-          <span class="final-label">玩家黑棋</span>
+          <span class="final-label">你</span>
           <strong class="final-value" id="final-black">0</strong>
         </div>
-        <div class="final-vs">VS</div>
+        <div class="final-vs">:</div>
         <div class="final-score-item">
           <span class="mini-disc mini-white"></span>
-          <span class="final-label">電腦白棋</span>
+          <span class="final-label">電腦</span>
           <strong class="final-value" id="final-white">0</strong>
         </div>
       </div>
 
-      <div class="final-meta">
-        <span>總手數：<strong id="final-moves">0</strong></span>
-        <span>難度：<strong id="final-difficulty">終極大師</strong></span>
-      </div>
-
       <div class="modal-actions">
         <button type="button" id="btn-play-again" class="action-btn btn-primary">再來一局</button>
-        <button type="button" id="btn-view-board" class="action-btn btn-secondary">檢視終局棋盤</button>
+        <button type="button" id="btn-view-board" class="action-btn btn-secondary">查看棋盤</button>
       </div>
     </div>
   </div>

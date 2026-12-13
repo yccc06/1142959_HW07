@@ -26,36 +26,24 @@
   // --------------------------------------------------------------------------
   const dom = {
     body: document.body,
-    difficultySelect: document.getElementById("difficulty-select"),
     themeSwitcher: document.getElementById("theme-switcher"),
     btnBgm: document.getElementById("btn-bgm"),
     btnSfx: document.getElementById("btn-sfx"),
     volumeSlider: document.getElementById("volume-slider"),
     volumeValue: document.getElementById("volume-value"),
 
-    turnBanner: document.getElementById("turn-banner"),
     turnDisc: document.getElementById("turn-disc"),
     turnText: document.getElementById("turn-text"),
+    thinkingDots: document.getElementById("thinking-dots"),
     cardBlack: document.getElementById("card-black"),
     scoreBlack: document.getElementById("score-black"),
     cardWhite: document.getElementById("card-white"),
     scoreWhite: document.getElementById("score-white"),
-    tugBlackPct: document.getElementById("tug-black-pct"),
-    tugWhitePct: document.getElementById("tug-white-pct"),
-    tugBlack: document.getElementById("tug-black"),
-    tugWhite: document.getElementById("tug-white"),
-
-    aiThinkingBadge: document.getElementById("ai-thinking-badge"),
-    aiStatusText: document.getElementById("ai-status-text"),
-    aiDepth: document.getElementById("ai-depth"),
-    aiNodes: document.getElementById("ai-nodes"),
-    aiEval: document.getElementById("ai-eval"),
-    aiTime: document.getElementById("ai-time"),
     winrateBlackLabel: document.getElementById("winrate-black-label"),
     winrateWhiteLabel: document.getElementById("winrate-white-label"),
     winrateBlackFill: document.getElementById("winrate-black-fill"),
     winrateWhiteFill: document.getElementById("winrate-white-fill"),
-    aiModeNote: document.getElementById("ai-mode-note"),
+    difficultyTag: document.getElementById("difficulty-tag"),
 
     boardContainer: document.getElementById("board-container"),
     board: document.getElementById("board"),
@@ -64,26 +52,23 @@
     toastIcon: document.getElementById("toast-icon"),
     toastMessage: document.getElementById("toast-message"),
 
-    btnUndo: document.getElementById("btn-undo"),
     btnHint: document.getElementById("btn-hint"),
+    btnUndo: document.getElementById("btn-undo"),
     btnRestart: document.getElementById("btn-restart"),
-    legalCount: document.getElementById("legal-count"),
-    emptyCount: document.getElementById("empty-count"),
-    moveCount: document.getElementById("move-count"),
     historyScroll: document.getElementById("history-scroll"),
     moveHistory: document.getElementById("move-history"),
     historyEmpty: document.getElementById("history-empty"),
 
     startOverlay: document.getElementById("start-overlay"),
+    difficultyPicker: document.getElementById("difficulty-picker"),
     btnStartGame: document.getElementById("btn-start-game"),
+    btnResume: document.getElementById("btn-resume"),
     gameoverModal: document.getElementById("gameover-modal"),
     resultIcon: document.getElementById("result-icon"),
     resultTitle: document.getElementById("result-title"),
     resultComment: document.getElementById("result-comment"),
     finalBlack: document.getElementById("final-black"),
     finalWhite: document.getElementById("final-white"),
-    finalMoves: document.getElementById("final-moves"),
-    finalDifficulty: document.getElementById("final-difficulty"),
     btnPlayAgain: document.getElementById("btn-play-again"),
     btnViewBoard: document.getElementById("btn-view-board")
   };
@@ -566,9 +551,6 @@
       }
       if (theme === "japanese") {
         return ["#d9534f", "#f5cf7f", "#fff6e3", "#e69a5a"];
-      }
-      if (theme === "cyber") {
-        return ["#00f0ff", "#ff3b9a", "#ffe66d", "#ffffff"];
       }
       return ["#ffd66b", "#ffae42", "#fff5cc", "#8be8b5"];
     }
@@ -1949,42 +1931,30 @@
   // HUD 資訊面板、拔河條、AI 分析與棋譜更新
   // --------------------------------------------------------------------------
   function updateHudUI() {
-    const { black, white, empty } = countPieces(state.board);
-    const total = black + white;
-    const blackPct = total > 0 ? Math.round((black / total) * 100) : 50;
-    const whitePct = 100 - blackPct;
-
+    const { black, white } = countPieces(state.board);
     setScoreText(dom.scoreBlack, black);
     setScoreText(dom.scoreWhite, white);
-
-    dom.tugBlack.style.width = `${blackPct}%`;
-    dom.tugWhite.style.width = `${whitePct}%`;
-    dom.tugBlackPct.textContent = `黑 ${blackPct}%`;
-    dom.tugWhitePct.textContent = `白 ${whitePct}%`;
-
-    dom.emptyCount.textContent = String(empty);
-    dom.legalCount.textContent = state.gameOver ? "0" : String(state.legalMovesMap.size);
-    const placedMoves = state.history.filter((h) => !h.isPass).length;
-    dom.moveCount.textContent = String(placedMoves);
-
-    if (state.gameOver) {
-      dom.cardBlack.classList.remove("is-active");
-      dom.cardWhite.classList.remove("is-active");
-      dom.turnText.textContent = "對局已結束";
-    } else if (state.currentTurn === BLACK) {
-      dom.cardBlack.classList.add("is-active");
-      dom.cardWhite.classList.remove("is-active");
-      dom.turnDisc.className = "turn-disc is-black";
-      dom.turnText.textContent = "輪到黑棋（玩家）";
-    } else {
-      dom.cardBlack.classList.remove("is-active");
-      dom.cardWhite.classList.add("is-active");
-      dom.turnDisc.className = "turn-disc is-white";
-      dom.turnText.textContent = "輪到白棋（電腦 AI）";
-    }
-
+    refreshTurnBanner();
     dom.btnUndo.disabled = state.undoStack.length === 0;
     updateHintButton();
+  }
+
+  // 回合橫幅：同時顯示輪到誰、電腦是否思考中
+  function refreshTurnBanner() {
+    const blackTurn = !state.gameOver && state.currentTurn === BLACK;
+    const whiteTurn = !state.gameOver && state.currentTurn === WHITE;
+    dom.cardBlack.classList.toggle("is-active", blackTurn);
+    dom.cardWhite.classList.toggle("is-active", whiteTurn);
+    dom.turnDisc.className = "turn-disc " + (state.currentTurn === BLACK ? "is-black" : "is-white");
+    dom.thinkingDots.classList.toggle("is-on", state.isAiThinking);
+
+    if (state.gameOver) {
+      dom.turnText.textContent = "對局結束";
+    } else if (blackTurn) {
+      dom.turnText.textContent = hintPending ? "計算提示中" : "輪到你（黑棋）";
+    } else {
+      dom.turnText.textContent = state.isAiThinking ? "電腦思考中" : "輪到電腦（白棋）";
+    }
   }
 
   function setScoreText(el, value) {
@@ -1998,37 +1968,27 @@
 
   function updateAiTelemetryUI(telemetry) {
     state.lastAiTelemetry = { ...telemetry };
-    dom.aiDepth.textContent = telemetry.depth;
-    dom.aiNodes.textContent = telemetry.nodes;
-    dom.aiEval.textContent = telemetry.evalText;
-    dom.aiTime.textContent = telemetry.timeText;
-
     const aiPct = Math.max(1, Math.min(99, Math.round(telemetry.aiWinPct)));
     const playerPct = 100 - aiPct;
     dom.winrateBlackFill.style.width = `${playerPct}%`;
     dom.winrateWhiteFill.style.width = `${aiPct}%`;
-    dom.winrateBlackLabel.textContent = `玩家 ${playerPct}%`;
-    dom.winrateWhiteLabel.textContent = `AI ${aiPct}%`;
+    dom.winrateBlackLabel.textContent = `你 ${playerPct}%`;
+    dom.winrateWhiteLabel.textContent = `電腦 ${aiPct}%`;
   }
 
-  function setAiThinkingUI(isThinking, customText) {
+  function setAiThinkingUI(isThinking) {
     state.isAiThinking = isThinking;
     dom.body.classList.toggle("ai-thinking", isThinking);
-    if (isThinking) {
-      dom.aiThinkingBadge.classList.add("is-thinking");
-      dom.aiStatusText.textContent = customText || "AI 深度思考中...";
-    } else {
-      dom.aiThinkingBadge.classList.remove("is-thinking");
-      dom.aiStatusText.textContent = customText || "待命中";
-    }
+    refreshTurnBanner();
   }
 
   function updateDifficultyNote() {
-    if (state.difficulty === "master") {
-      dom.aiModeNote.textContent = "模式：Alpha-Beta 剪枝 + 迭代加深 + 動態穩定子 + 殘局完全求解";
-    } else {
-      dom.aiModeNote.textContent = "模式：一般難度（淺層搜尋與適度變化，適合輕鬆練習）";
-    }
+    dom.difficultyTag.textContent = state.difficulty === "master" ? "難度：大師" : "難度：一般";
+    dom.difficultyPicker.querySelectorAll(".diff-option").forEach((b) => {
+      const on = b.dataset.difficulty === state.difficulty;
+      b.classList.toggle("is-active", on);
+      b.setAttribute("aria-checked", String(on));
+    });
   }
 
   function renderHistory() {
@@ -2108,9 +2068,7 @@
   }
 
   function handleCellClick(idx) {
-    if (!state.started) {
-      startGameFromOverlay();
-    }
+    if (!state.started) return;
     if (state.gameOver || state.isBusy || state.currentTurn !== BLACK) return;
     if (!state.legalMovesMap.has(idx)) return;
 
@@ -2385,7 +2343,7 @@
     hintSearchId++;
     hintPending = true;
     updateHintButton();
-    dom.aiStatusText.textContent = "計算提示中...";
+    refreshTurnBanner();
     hintRequestToken = turnToken;
     hintRequestMoves = state.history.length;
     postToAi({
@@ -2404,7 +2362,7 @@
     hintPending = false;
     const stale = searchId !== hintSearchId || hintRequestToken !== turnToken ||
       hintRequestMoves !== state.history.length || state.currentTurn !== BLACK || state.gameOver;
-    if (!state.isAiThinking) dom.aiStatusText.textContent = "待命中";
+    refreshTurnBanner();
     updateHintButton();
     if (stale || move < 0 || !state.legalMovesMap.has(move)) return;
 
@@ -2425,34 +2383,26 @@
     updateHudUI();
 
     const { black, white } = countPieces(state.board);
-    const placedMoves = state.history.filter((h) => !h.isPass).length;
     const diff = Math.abs(black - white);
 
     dom.finalBlack.textContent = String(black);
     dom.finalWhite.textContent = String(white);
-    dom.finalMoves.textContent = String(placedMoves);
-    dom.finalDifficulty.textContent = state.difficulty === "master" ? "終極大師" : "一般難度";
 
     if (black > white) {
       dom.resultIcon.textContent = "🏆";
-      dom.resultTitle.textContent = "恭喜玩家獲勝！";
-      dom.resultComment.textContent = state.difficulty === "master"
-        ? `不可思議！你以 ${diff} 子之差擊敗了終極大師 AI，展現了頂尖棋藝！`
-        : `漂亮的一局！黑棋以 ${diff} 子優勢拿下勝利，要不要挑戰終極大師模式？`;
+      dom.resultTitle.textContent = "你贏了！";
+      dom.resultComment.textContent = `領先 ${diff} 子`;
       audio.playVictory();
       fx.burstOnCells([18, 21, 27, 28, 35, 36, 42, 45], true);
     } else if (white > black) {
       dom.resultIcon.textContent = "♛";
-      dom.resultTitle.textContent = "電腦 AI 獲得勝利";
-      const aiName = state.difficulty === "master" ? "終極大師 AI" : "電腦 AI";
-      dom.resultComment.textContent = diff >= 20
-        ? `${aiName}牢牢掌控邊角與行動力，以 ${diff} 子差距完美收官。`
-        : `非常接近的激戰！白棋在關鍵收官階段以 ${diff} 子險勝，再戰一局吧！`;
+      dom.resultTitle.textContent = "電腦獲勝";
+      dom.resultComment.textContent = `差 ${diff} 子，再試一次吧！`;
       audio.playDefeat();
     } else {
       dom.resultIcon.textContent = "⚖";
-      dom.resultTitle.textContent = "雙方握手言和";
-      dom.resultComment.textContent = "32 比 32 勢均力敵！攻防毫無破綻的精彩對局。";
+      dom.resultTitle.textContent = "平手";
+      dom.resultComment.textContent = "勢均力敵！";
       audio.playDraw();
     }
 
@@ -2543,14 +2493,36 @@
     }
   }
 
-  function startGameFromOverlay() {
-    if (state.started) return;
-    state.started = true;
-    audio.init();
+  function isStartOverlayOpen() {
+    return dom.startOverlay.classList.contains("is-visible");
+  }
+
+  function showStartOverlay() {
+    hideGameoverModal();
+    // 對局進行中才顯示「返回目前對局」
+    dom.btnResume.hidden = !(state.started && !state.gameOver && state.history.length > 0);
+    dom.startOverlay.classList.add("is-visible");
+    dom.startOverlay.setAttribute("aria-hidden", "false");
+    dom.btnStartGame.focus();
+  }
+
+  function hideStartOverlay() {
     dom.startOverlay.classList.remove("is-visible");
     dom.startOverlay.setAttribute("aria-hidden", "true");
-    updateHintButton();
-    showToast("對局開始！黑棋先手", "✦", 1600);
+  }
+
+  function startGameFromOverlay() {
+    if (!state.started) {
+      state.started = true;
+      audio.init();
+    } else {
+      audio.ensureActive();
+    }
+    saveSetting("difficulty", state.difficulty);
+    updateDifficultyNote();
+    resetGame(false);
+    hideStartOverlay();
+    showToast("你執黑棋先手", "✦", 1400);
   }
 
   // --------------------------------------------------------------------------
@@ -2559,6 +2531,8 @@
   function bindEvents() {
     // 啟動遮罩按鈕（合規啟動 Web Audio AudioContext）
     dom.btnStartGame.addEventListener("click", () => {
+      if (state.pendingDifficulty) state.difficulty = state.pendingDifficulty;
+      state.pendingDifficulty = null;
       startGameFromOverlay();
     });
 
@@ -2567,16 +2541,27 @@
       dom.btnHint.addEventListener("click", requestHint);
     }
 
-    // 難度切換
-    dom.difficultySelect.addEventListener("change", (e) => {
-      state.difficulty = e.target.value;
-      saveSetting("difficulty", state.difficulty);
-      updateDifficultyNote();
-      const label = state.difficulty === "master" ? "終極大師（預設）" : "一般難度";
-      showToast(`已切換 AI 難度：${label}`, "⚙", 1600);
+    // 開始畫面選擇難度（新局開始時生效）
+    dom.difficultyPicker.addEventListener("click", (e) => {
+      const btn = e.target.closest(".diff-option");
+      if (!btn) return;
+      state.pendingDifficulty = btn.dataset.difficulty;
+      dom.difficultyPicker.querySelectorAll(".diff-option").forEach((b) => {
+        const on = b === btn;
+        b.classList.toggle("is-active", on);
+        b.setAttribute("aria-checked", String(on));
+      });
+      audio.playClick();
     });
 
-    // 四款主題一鍵切換
+    dom.btnResume.addEventListener("click", () => {
+      // 返回對局：放棄剛剛在開始畫面上的難度選擇
+      state.pendingDifficulty = null;
+      updateDifficultyNote();
+      hideStartOverlay();
+    });
+
+    // 主題切換
     dom.themeSwitcher.addEventListener("click", (e) => {
       const btn = e.target.closest(".theme-btn");
       if (!btn) return;
@@ -2619,7 +2604,7 @@
 
     dom.btnRestart.addEventListener("click", () => {
       audio.ensureActive();
-      resetGame(true);
+      showStartOverlay();
     });
 
     // 結算視窗按鈕
@@ -2635,9 +2620,11 @@
     // 鍵盤快捷鍵（Ctrl+Z 悔棋、H 提示、Enter 開始）
     window.addEventListener("keydown", (e) => {
       const key = e.key.toLowerCase();
-      if (!state.started && key === "enter") {
-        e.preventDefault();
-        startGameFromOverlay();
+      if (isStartOverlayOpen()) {
+        if (key === "enter") {
+          e.preventDefault();
+          dom.btnStartGame.click();
+        }
         return;
       }
       if ((e.ctrlKey || e.metaKey) && key === "z") {
@@ -2647,7 +2634,7 @@
         }
         return;
       }
-      if (key === "h" && !e.ctrlKey && !e.metaKey && e.target.tagName !== "SELECT") {
+      if (key === "h" && !e.ctrlKey && !e.metaKey) {
         requestHint();
       }
     });
@@ -2677,7 +2664,7 @@
   }
 
   function applyTheme(theme) {
-    const valid = ["classic", "babyblue", "japanese", "cyber"];
+    const valid = ["classic", "babyblue", "japanese"];
     if (valid.indexOf(theme) === -1) theme = "classic";
     dom.body.setAttribute("data-theme", theme);
     dom.themeSwitcher.querySelectorAll(".theme-btn").forEach((b) => {
@@ -2692,7 +2679,6 @@
     const difficulty = loadSetting("difficulty");
     if (difficulty === "master" || difficulty === "normal") {
       state.difficulty = difficulty;
-      dom.difficultySelect.value = difficulty;
     }
 
     const volume = loadSetting("volume");
