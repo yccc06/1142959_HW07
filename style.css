@@ -201,14 +201,35 @@ body {
 }
 
 /* 桌機與一般筆電：一頁完整呈現無須上下滾動 */
-@media (min-width: 1060px) and (min-height: 660px) {
+@media (min-width: 1060px) {
   body {
     overflow: hidden;
   }
 
   .app-shell {
     height: 100vh;
+    height: 100dvh;
     overflow: hidden;
+  }
+
+  /* 主版面高度固定為視窗剩餘高度，內容再多也不會把棋盤往下推 */
+  .main-layout {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .side-panel {
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .history-panel {
+    min-height: 0;
+  }
+
+  /* 棋譜只在自己的框內捲動 */
+  .history-list-wrap {
+    flex: 1 1 0;
+    min-height: 60px;
   }
 }
 
@@ -809,8 +830,8 @@ body[data-theme="japanese"] .pill-select option {
   --board-size: min(calc(100vh - 100px), calc(100vw - 390px), 680px);
   width: var(--board-size);
   height: var(--board-size);
-  min-width: 340px;
-  min-height: 340px;
+  min-width: 300px;
+  min-height: 300px;
   padding: 10px;
   border-radius: var(--radius-lg);
   background: var(--frame-bg);
